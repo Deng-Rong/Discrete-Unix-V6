@@ -352,59 +352,59 @@ void Process::SStack()
 	md.MapToPageTable();
 }
 
+// 堆扩展、收缩，for 动态内存分配、释放
 void Process::SBreak()
 {
 	User &u = Kernel::Instance().GetUser();
 	MemoryDescriptor &md = u.u_MemoryDescriptor;
 	UserPageManager &userPgMgr = Kernel::Instance().GetUserPageManager();
 
-	unsigned int m_brk = md.m_DataStartAddress + md.m_DataSize;  // 原来的进程图像，堆空间之后的第一个字节地址
-	unsigned int new_brk = u.u_arg[0];    // 新数据段尾地址
-	if (new_brk == 0)  // 获取当前堆的尾部地址
+	unsigned int m_brk = md.m_DataStartAddress + md.m_DataSize;  // 原堆尾
+	unsigned int new_brk = u.u_arg[0];    // 新堆尾
+	if (new_brk == 0)  // get原堆尾
 	{
 		u.u_ar0[User::EAX] = m_brk;
 		return;
 	}
 
+	if (new_brk < md.m_DataStartAddress ||
+		new_brk > md.USER_SPACE_SIZE - md.m_StackSize - PageManager::PAGE_SIZE)   // 新堆尾虚地址不对，OOM（有瑕疵，不管了）
+	{
+		u.u_error = User::ENOMEM;
+		return;
+	}
 
 	PageTableEntry *entrys = (PageTableEntry *)md.m_UserPageTableArray;
-	if (new_brk < md.m_DataStartAddress ||
-		new_brk > md.USER_SPACE_SIZE - md.m_StackSize - PageManager::PAGE_SIZE)
-	{
-		u.u_error = User::ENOMEM;
-		return;
-	}
 	unsigned int oldEndPage = (m_brk + PageManager::PAGE_SIZE - 1) >> 12;
 	unsigned int newEndPage = (new_brk + PageManager::PAGE_SIZE - 1) >> 12;
-	if (newEndPage > oldEndPage &&
-		!Kernel::Instance().GetProcessManager().EnsureUserPages(newEndPage - oldEndPage))
-	{
-		u.u_error = User::ENOMEM;
-		return;
-	}
-	for (unsigned int page = newEndPage; page < oldEndPage; page++)
-	{
-		PageTableEntry &entry = entrys[page - PageTable::ENTRY_CNT_PER_PAGETABLE];
-		userPgMgr.FreePage(entry.m_PageBaseAddress);
-		entry.m_Present = 0;
-		entry.m_ReadWriter = 0;
-		entry.m_PageBaseAddress = 0;
-	}
-	for (unsigned int page = oldEndPage; page < newEndPage; page++)
-	{
-		PageTableEntry &entry = entrys[page - PageTable::ENTRY_CNT_PER_PAGETABLE];
-		entry.m_PageBaseAddress = userPgMgr.AllocPage();
-		entry.m_Present = 1;
-		entry.m_ReadWriter = 1;
-		entry.m_UserSupervisor = 1;
-	}
 
+    if( newEndPage < oldEndPage )
+    {
+    	for (unsigned int page = newEndPage; page < oldEndPage; page++)	 	// 堆缩小
+    	{
+    		PageTableEntry &entry = entrys[page - PageTable::ENTRY_CNT_PER_PAGETABLE];
+    		userPgMgr.FreePage(entry.m_PageBaseAddress);
+    		entry.m_Present = 0;
+    		entry.m_ReadWriter = 0;
+    		entry.m_UserSupervisor = 0;
+    		entry.m_PageBaseAddress = 0;
+    	}
+    	p_size -= (oldEndPage - newEndPage) * PageManager::PAGE_SIZE;
+    }
+    else {
+    	for (unsigned int page = oldEndPage; page < newEndPage; page++)		// 堆扩大
+    	{
+    		PageTableEntry &entry = entrys[page - PageTable::ENTRY_CNT_PER_PAGETABLE];
+    		entry.m_PageBaseAddress = userPgMgr.AllocPage();
+    		entry.m_Present = 1;
+    		entry.m_ReadWriter = 1;
+    		entry.m_UserSupervisor = 1;
+    	}
+    	p_size += (newEndPage - oldEndPage) * PageManager::PAGE_SIZE;
+    }
 	md.MapToPageTable();
+
 	md.m_DataSize = new_brk - md.m_DataStartAddress;
-	if (newEndPage >= oldEndPage)
-		p_size += (newEndPage - oldEndPage) * PageManager::PAGE_SIZE;
-	else
-		p_size -= (oldEndPage - newEndPage) * PageManager::PAGE_SIZE;
 	u.u_ar0[User::EAX] = new_brk;
 	return;
 }
