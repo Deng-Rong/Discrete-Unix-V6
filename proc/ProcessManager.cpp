@@ -685,6 +685,8 @@ void ProcessManager::Exec()
 	{
 		pInode->i_count++;
 
+        KernelAllocator &heap = Kernel::Instance().GetKernelAllocator();
+		pText->x_caddr = (unsigned int *)heap.AllocMemory(sizeof(int) * u.u_MemoryDescriptor.m_TextSize/PageManager::PAGE_SIZE);		
 		pText->x_ccount = 1;
 		pText->x_count = 1;
 		pText->x_iptr = pInode;
