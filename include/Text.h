@@ -32,7 +32,7 @@ public:
 
 public:
 	int x_daddr;			 /* 代码正文段在盘交换区上的地址 */
-	unsigned long x_caddr[10];	 /* 分配给正文段的物理页框号。ugly，正文段只能有10页。要改 */
+	unsigned int *x_caddr;	 /* 分配给正文段的物理页框号。ugly，正文段只能有10页。要改 */
 	unsigned int x_size;	 /* 代码段长度，以字节为单位 */
 	Inode *x_iptr;			 /* 内存inode地址 */
 	unsigned short x_count;	 /* 共享正文段的进程数 */
