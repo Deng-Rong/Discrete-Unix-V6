@@ -13,7 +13,7 @@ The platform allows users to modify the kernel and develop new applications. Not
 . The 2022 cohort, represented by outstanding students Xu Hong, Jiang Mingyang, Zhou Zi'ang, Xu Zhiming, Xi Ruihao, and Ding Zi'ang. They performed a "discretization" of the Unix V6++ kernel to develop a system prototype for the "Discrete Unix V6" system.
 . Students from the Class of 2023—notably Lu Yifan and Li Bingzhou—designed and implemented a history buffer and scroll-back feature for the TTY terminal. This functionality overcomes the TTY display memory capacity limitations, allowing users to review past output by using the Page Up/Page Down keys or the mouse scroll wheel, thereby facilitating the system development process.
 
-Finally, a special acknowledgment goes to Li Bingzhou. While assisting the course team in organizing the project source code and addressing system flaws, he designed and implemented a near-perfect page-swapping system for a pure paged memory architecture. When the system faces insufficient memory—preventing a running process from acquiring the necessary physical page frames—this mechanism swaps out the entire image of another process, writing it asynchronously to the disk swap area. This approach effectively reduces the overhead associated with process image switching during swap operations.
+Finally, a special acknowledgment goes to Li Bingzhou. While assisting the course team in organizing the project source code and addressing system flaws, he designed and implemented a near-perfect page-swapping system for a pure paged memory architecture. When memory is insufficient and the currently running process cannot obtain enough physical page frames, this system swaps out the images of other processes as a whole. This medium-term scheduling strategy helps swap out inactive processes, thereby improving the I/O cost-effectiveness of the swapping system.
 
 
 Unix V6++是同济大学计算机系操作系统组研发、维护的教学用操作系统。十余年来，为本系《操作系统》，《操作系统课程设计》提供稳定可靠的实验支撑环境。该系统在80386平台上高保真移植经典内核Unix V6，忠于原系统所有模块设计理念与实现技巧，是学生掌握操作系统原理、学习系统实现技巧，不可多得的工程教学素材。
@@ -31,4 +31,4 @@ Unix V6++ 和 Discrete Unix V6系统跑在Bochs虚拟机、QEMU虚拟机上，�
 
 . 2023级 以陆亦凡、李秉洲为代表，同学们为tty终端设计实现历史缓冲区与滚屏回溯功能。该特性突破tty显存容量限制，利用按键pgup/pgdn和鼠标滚轮滚屏回看历史显示信息，为系统开发过程提供便利。 
 
-最后，特别鸣谢李秉洲同学。在配合课程组整理项目源代码、修改系统瑕疵的过程中，该同学为纯页式存储器设计实现了一个近乎完美的页式对换系统。该系统在内存不足，现运行进程无法获得足够物理页框时，整体换出其它进程图像，将其异步写入盘交换区，减小交换操作产生的进程图像切换开销。
+最后，特别鸣谢李秉洲同学。在配合课程组整理项目源代码、修改系统瑕疵的过程中，该同学为纯页式存储器设计实现了一个近乎完美的页式对换系统。该系统在内存不足，现运行进程无法获得足够物理页框时，整体换出其它进程图像。该中级调度策略有利于换出不活跃进程，提升交换系统的IO性价比。
