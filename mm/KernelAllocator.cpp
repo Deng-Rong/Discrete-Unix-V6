@@ -28,7 +28,7 @@ unsigned long KernelAllocator::AllocMemory(unsigned long size)
 	return this->m_pAllocator->Alloc(this->map, size);
 }
 
-unsigned long KernelAllocator::FreeMemeory(unsigned long size, unsigned long memoryStartAddress)
+unsigned long KernelAllocator::FreeMemory(unsigned long size, unsigned long memoryStartAddress)
 {
 	return this->m_pAllocator->Free(this->map, size, memoryStartAddress);
 }
