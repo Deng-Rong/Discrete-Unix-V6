@@ -34,7 +34,7 @@ void operator delete(void *p)
 	if (address)
 	{
 		int *pSize = (int *)(address - sizeof(int));
-		g_pAllocator->FreeMemeory(*pSize + sizeof(int), (unsigned long)pSize);
+		g_pAllocator->FreeMemory(*pSize + sizeof(int), (unsigned long)pSize);
 	}
 	return;
 }
