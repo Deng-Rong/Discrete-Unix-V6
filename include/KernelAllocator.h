@@ -19,7 +19,7 @@ public:
 	int Initialize();
 
 	unsigned long AllocMemory(unsigned long size);
-	unsigned long FreeMemeory(unsigned long size, unsigned long memoryStartAddress);
+	unsigned long FreeMemory(unsigned long size, unsigned long memoryStartAddress);
 
 	/* Members */
 public:
