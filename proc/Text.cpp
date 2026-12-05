@@ -45,12 +45,16 @@ void Text::XFree()
 	/* 释放物理内存中的副本 */
 	this->XccDec();
 
-	/* 释放盘交换区上的副本 */
+	/* 释放盘交换区上的副本 ，释放正文段物理页框列表占用的动态内存 */
 	if (--this->x_count == 0)
 	{
-		unsigned int pages = (this->x_size + PageManager::PAGE_SIZE - 1) / PageManager::PAGE_SIZE;
+		unsigned long pages = (this->x_size + PageManager::PAGE_SIZE - 1) / PageManager::PAGE_SIZE;
 		Kernel::Instance().GetSwapperManager().FreeSwap(pages * PageManager::PAGE_SIZE, this->x_daddr);
+
+		Kernel::Instance().GetKernelAllocator().FreeMemory( pages*sizeof(int), (unsigned long)this->x_caddr);
+
 		Kernel::Instance().GetFileManager().m_InodeTable->IPut(this->x_iptr);
 		this->x_iptr = NULL;
 	}
 }
+
